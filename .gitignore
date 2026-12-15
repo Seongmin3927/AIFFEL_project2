@@ -1,0 +1,23 @@
+# 비밀값
+.env
+
+# 로컬 DB 파일과 SQLite 보조 파일(WAL/공유메모리/저널)
+todo.db
+todo.db-wal
+todo.db-shm
+todo.db-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# 의존성
+node_modules/
+
+# 에디터·도구 설정
+.claude/
+
+# 기타
+npm-debug.log*
+.DS_Store
+Thumbs.db

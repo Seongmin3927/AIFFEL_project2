@@ -1,0 +1,126 @@
+// 백엔드 서버: /api/* 로 JSON API를 제공하고, public/ 폴더의 화면 파일을 내려줍니다.
+import express from 'express';
+import { fileURLToPath } from 'node:url';
+import { dbPath } from './db.js';
+import { sessionMiddleware, loadUser, requireAuth, authRouter } from './auth.js';
+import {
+  ValidationError,
+  listTodos,
+  getTodo,
+  createTodo,
+  updateTodo,
+  deleteTodo,
+  listTags,
+  localToday,
+} from './todos.js';
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '50kb' }));
+app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
+
+// 다른 사이트에서 보낸 요청은 막습니다 (쿠키 SameSite=strict 에 더한 이중 안전장치).
+app.use('/api', (req, res, next) => {
+  const origin = req.get('origin');
+  if (req.method !== 'GET' && origin) {
+    let sameHost = false;
+    try {
+      sameHost = new URL(origin).host === req.get('host');
+    } catch {}
+    if (!sameHost) return res.status(403).json({ error: '허용되지 않은 요청입니다.' });
+  }
+  next();
+});
+
+app.use(sessionMiddleware());
+app.use(loadUser);
+app.use('/api/auth', authRouter);
+
+// 여기부터는 로그인해야 쓸 수 있는 API
+app.use(['/api/todos', '/api/tags'], requireAuth);
+
+function parseId(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: '잘못된 id 입니다.' });
+    return null;
+  }
+  return id;
+}
+
+const notFound = (res) => res.status(404).json({ error: '할 일을 찾을 수 없습니다.' });
+
+// 목록: GET /api/todos?view=all|today&status=all|active|done&q=검색어&tag=태그id
+app.get('/api/todos', (req, res) => {
+  const view = req.query.view === 'today' ? 'today' : 'all';
+  const status = ['active', 'done'].includes(req.query.status) ? req.query.status : 'all';
+  const q = typeof req.query.q === 'string' ? req.query.q.slice(0, 100) : '';
+  const tagId = Number(req.query.tag) > 0 ? Number(req.query.tag) : undefined;
+  res.json({ today: localToday(), todos: listTodos(req.user.id, { view, status, q, tagId }) });
+});
+
+app.get('/api/todos/:id', (req, res) => {
+  const id = parseId(req, res);
+  if (id === null) return;
+  const todo = getTodo(req.user.id, id);
+  if (!todo) return notFound(res);
+  res.json(todo);
+});
+
+// 추가: POST /api/todos  { title, memo?, start_date?, due_date?, tags?: [] }
+app.post('/api/todos', (req, res) => {
+  res.status(201).json(createTodo(req.user.id, req.body ?? {}));
+});
+
+// 수정(완료 표시 포함): PATCH /api/todos/:id  { is_done?, title?, memo?, start_date?, due_date?, tags? }
+app.patch('/api/todos/:id', (req, res) => {
+  const id = parseId(req, res);
+  if (id === null) return;
+  const todo = updateTodo(req.user.id, id, req.body ?? {});
+  if (!todo) return notFound(res);
+  res.json(todo);
+});
+
+// 삭제: DELETE /api/todos/:id
+app.delete('/api/todos/:id', (req, res) => {
+  const id = parseId(req, res);
+  if (id === null) return;
+  if (!deleteTodo(req.user.id, id)) return notFound(res);
+  res.status(204).end();
+});
+
+// 태그 목록(할 일이 1개 이상 붙은 태그만): GET /api/tags
+app.get('/api/tags', (req, res) => {
+  res.json(listTags(req.user.id));
+});
+
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: '없는 API 입니다.' });
+});
+
+app.use((err, req, res, next) => {
+  if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: '요청 본문이 올바른 JSON이 아닙니다.' });
+  console.error(err);
+  res.status(500).json({ error: '서버 오류가 발생했습니다.' });
+});
+
+// Express 5 는 서버를 못 켰을 때도 이 콜백을 부르므로 err 를 꼭 확인합니다.
+app.listen(PORT, HOST, (err) => {
+  if (err) {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `포트 ${PORT} 를 이미 다른 프로그램이 쓰고 있어 서버를 켜지 못했습니다.\n` +
+          '이전에 켠 서버가 있다면 그 터미널에서 Ctrl+C 로 끈 뒤 다시 실행하세요. (또는 .env 의 PORT 를 바꾸세요)'
+      );
+    } else {
+      console.error('서버를 켜지 못했습니다:', err);
+    }
+    process.exit(1);
+  }
+  console.log(`Todo 앱 실행 중: http://localhost:${PORT}`);
+  console.log(`DB 파일: ${dbPath}`);
+});

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>할 일</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main id="auth-screen" class="wrap auth" hidden>
+    <h1>할 일</h1>
+    <form id="auth-form" class="card" autocomplete="on">
+      <h2 id="auth-title">로그인</h2>
+      <label>이메일
+        <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+      </label>
+      <label>비밀번호
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" />
+      </label>
+      <p id="auth-error" class="error" role="alert" hidden></p>
+      <p id="auth-info" class="info" role="status" hidden></p>
+      <button type="submit" id="auth-submit">로그인</button>
+      <p class="switch">
+        <span id="auth-switch-text">계정이 없나요?</span>
+        <button type="button" id="auth-switch" class="link">회원가입</button>
+      </p>
+    </form>
+  </main>
+
+  <main id="app" class="wrap" hidden>
+    <header class="top">
+      <h1>할 일</h1>
+      <nav class="tabs" aria-label="페이지">
+        <a href="#/" data-view="all">전체</a>
+        <a href="#/today" data-view="today">오늘 할 일</a>
+      </nav>
+      <div class="me">
+        <span id="me-name"></span>
+        <button type="button" id="logout" class="link">로그아웃</button>
+      </div>
+    </header>
+
+    <form id="add-form" class="card add" autocomplete="off">
+      <div class="row">
+        <input id="title" name="title" type="text" placeholder="할 일을 입력하세요" maxlength="200" required />
+        <button type="submit">추가</button>
+      </div>
+      <div class="row extras">
+        <label>시작일 <input id="start" name="start_date" type="date" /></label>
+        <label>마감일 <input id="due" name="due_date" type="date" /></label>
+        <label class="grow">태그 <input id="tags" name="tags" type="text" placeholder="쉼표로 구분 (예: 회사, 운동)" /></label>
+      </div>
+      <textarea id="memo" name="memo" rows="2" maxlength="2000" placeholder="메모 (선택)"></textarea>
+      <p id="form-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <section class="card filters" aria-label="검색과 필터">
+      <input id="search" type="search" placeholder="검색 (제목·메모·태그)" />
+      <select id="status" aria-label="상태">
+        <option value="all">모두</option>
+        <option value="active">진행 중</option>
+        <option value="done">완료</option>
+      </select>
+      <select id="tag-filter" aria-label="태그">
+        <option value="">모든 태그</option>
+      </select>
+    </section>
+
+    <p id="summary" class="summary"></p>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </main>
+
+  <template id="item-tpl">
+    <li class="item">
+      <input type="checkbox" class="done" />
+      <div class="body">
+        <div class="title"></div>
+        <div class="meta"></div>
+        <div class="memo"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="edit">수정</button>
+        <button type="button" class="del">삭제</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="edit-tpl">
+    <form class="edit-form" autocomplete="off">
+      <input name="title" type="text" maxlength="200" required aria-label="제목" />
+      <div class="row extras">
+        <label>시작일 <input name="start_date" type="date" /></label>
+        <label>마감일 <input name="due_date" type="date" /></label>
+        <label class="grow">태그 <input name="tags" type="text" placeholder="쉼표로 구분" /></label>
+      </div>
+      <textarea name="memo" rows="2" maxlength="2000" placeholder="메모 (선택)" aria-label="메모"></textarea>
+      <p class="error" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" class="primary">저장</button>
+        <button type="button" class="cancel">취소</button>
+      </div>
+    </form>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>
