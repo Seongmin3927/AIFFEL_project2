@@ -19,18 +19,40 @@
 - 실제 실행 화면/결과물을 캡처하여 근거로 첨부
   - **리뷰어 직접 실행 (로컬 SQLite 버전, 2026-12-16)**: `legacy-sqlite/` 를 `npm ci` 후 실행하고, 테스트 계정으로 가입해 아래를 확인했습니다.
 
-    | 확인한 것 | 결과 | 캡처 |
+    | 확인한 것 | 결과 | 근거 |
     | --- | --- | --- |
-    | 할 일 3개 추가 (기간·태그·메모 포함) | 목록에 표시, "오늘 마감" 배지와 태그 색상 정상 | [review-1](review-screenshots/review-1-add-and-validation.jpg) |
-    | 시작일(12/20) > 마감일(12/18) 입력 | "시작일은 마감일보다 늦을 수 없습니다." 로 거부됨 | [review-1](review-screenshots/review-1-add-and-validation.jpg) |
-    | "과제" 검색 | 태그가 "과제"인 2개만 표시 | [review-2](review-screenshots/review-2-search.jpg) |
-    | 오늘 할 일 (오늘 = 12/16) | 진행 중인 일 + 오늘 완료한 일만 표시, 12/21 시작 일정은 빠짐 | [review-3](review-screenshots/review-3-today.jpg) |
-    | 완료 표시·삭제 | 체크 시 취소선, 삭제 전 확인창이 뜨고 목록에서 사라짐 | [review-4](review-screenshots/review-4-done-and-delete.jpg) |
-    | 서버를 껐다 켠 뒤 | 할 일·완료 상태·태그가 그대로 남음 | [review-5](review-screenshots/review-5-after-restart.jpg) |
-    | 로그인 없이 `/api/todos` 호출 | 401 "로그인이 필요합니다." | — |
-    | 다른 사이트(Origin)에서 POST | 403 "허용되지 않은 요청입니다." | — |
+    | 할 일 3개 추가 (기간·태그·메모 포함) | 목록에 표시, "오늘 마감" 배지와 태그 색상 정상 | 그림 1 |
+    | 시작일(12/20) > 마감일(12/18) 입력 | "시작일은 마감일보다 늦을 수 없습니다." 로 거부됨 | 그림 1 |
+    | "과제" 검색 | 태그가 "과제"인 2개만 표시 | 그림 2 |
+    | 오늘 할 일 (오늘 = 12/16) | 진행 중인 일 + 오늘 완료한 일만 표시, 12/21 시작 일정은 빠짐 | 그림 3 |
+    | 완료 표시·삭제 | 체크 시 취소선, 삭제 전 확인창이 뜨고 목록에서 사라짐 | 그림 4 |
+    | 서버를 껐다 켠 뒤 | 할 일·완료 상태·태그가 그대로 남음 | 그림 5 |
+    | 로그인 없이 `/api/todos` 호출 | 401 "로그인이 필요합니다." | 터미널 응답 |
+    | 다른 사이트(Origin)에서 POST | 403 "허용되지 않은 요청입니다." | 터미널 응답 |
 
-  - **Supabase 버전 (개발자 캡처로 확인)**: `screenshots/` 에 로컬·Supabase 버전 각각 "추가·완료 → 서버 재시작 후 유지 → 삭제" 3장씩, 모두 6장이 있고 README 에 표로 붙어 있습니다. 예: `screenshots/supabase-1-add-and-done.jpg` 에서 할 일 5개, 기한 지남/오늘 마감 배지, 태그 색상, 완료 취소선이 보입니다. 이메일은 가려져 있습니다.
+    **그림 1.** 할 일 3개 추가, 시작일 > 마감일 입력은 거부됨
+
+    ![그림 1: 할 일 추가와 날짜 검사](Review_fig/review-1-add-and-validation.jpg)
+
+    **그림 2.** "과제" 검색 결과
+
+    ![그림 2: 검색](Review_fig/review-2-search.jpg)
+
+    **그림 3.** 오늘 할 일 화면 (2026-12-16 기준)
+
+    ![그림 3: 오늘 할 일](Review_fig/review-3-today.jpg)
+
+    **그림 4.** "장 보기" 완료 표시, "다음 주 발표 준비" 삭제 후
+
+    ![그림 4: 완료 표시와 삭제](Review_fig/review-4-done-and-delete.jpg)
+
+    **그림 5.** 서버를 껐다 켠 뒤에도 데이터 유지
+
+    ![그림 5: 재시작 후](Review_fig/review-5-after-restart.jpg)
+
+  - **Supabase 버전 (개발자 캡처로 확인)**: `screenshots/` 에 로컬·Supabase 버전 각각 "추가·완료 → 서버 재시작 후 유지 → 삭제" 3장씩, 모두 6장이 있고 README 에 표로 붙어 있습니다. 아래 개발자 캡처에서 할 일 5개, 기한 지남/오늘 마감 배지, 태그 색상, 완료 취소선이 보입니다. 이메일은 가려져 있습니다.
+
+    ![개발자 캡처: Supabase 버전 추가·완료](screenshots/supabase-1-add-and-done.jpg)
 
 [x]  **2. 보안 검토를 수행했나요?**
 - API 키, 비밀번호 등 민감 정보가 코드에 하드코딩되지 않았는지
@@ -65,11 +87,8 @@
 # 참고 링크 및 코드 개선
 
 ## 1.리뷰 시 참고한 링크가 있다면 링크와 간략한 설명을 첨부합니다.
-- [Supabase — Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security): RLS 정책 작성법, `(select auth.uid())` 로 감싸 성능을 높이는 방법
-- [Supabase — API keys](https://supabase.com/docs/guides/api/api-keys): publishable 키와 secret 키의 차이(secret 키는 RLS 우회)
-- [Express 5 — Error handling](https://expressjs.com/en/guide/error-handling.html): Express 5 에서는 async 라우트의 오류가 오류 처리 미들웨어로 자동 전달됨
-- [cookie-session (npm)](https://www.npmjs.com/package/cookie-session): 쿠키는 서명만 하고 암호화하지 않는다는 점 확인
-- [node-postgres — SSL](https://node-postgres.com/features/ssl): `rejectUnauthorized` 옵션의 의미
+- [Supabase — Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security): DB 에서 "자기 행만 보고 바꾸게" 막는 RLS 의 원리와 정책 작성법입니다. 이 앱이 "자기 할 일만 보기"를 어떻게 지키는지(`supabase/migrations/001_todos_rls.sql`) 확인할 때 참고했습니다.
+- [Supabase — API keys](https://supabase.com/docs/guides/api/api-keys): 공개돼도 되는 publishable 키와 절대 숨겨야 하는 secret 키의 차이입니다. secret 키는 RLS 를 건너뛰기 때문에, 이 앱이 secret 키를 쓰지 않고 실수로 넣으면 서버가 켜지지 않게 막은 것이 올바른 설계임을 확인할 때 참고했습니다.
 
 ## 2.리뷰를 통해 개선을 제안할 부분이 있다면 내용과 간략한 설명을 첨부합니다.
 1. **설치 스크립트의 DB 접속 보안 (`scripts/db-setup.js:16`, `scripts/import-legacy.js:20`)**
@@ -83,17 +102,17 @@
 
 
 # 총평
+**기능과 보안은 탄탄한데, 과정 기록이 아쉬운 과제입니다.**
+
 | ART 항목 | 결과 |
 | --- | --- |
 | 1. 기능 동작 | ✅ 충족 |
 | 2. 보안 검토 | ✅ 충족 |
 | 3. 디버깅 기록 | ❌ 보완 필요 |
 
-**잘한 점**
-PRD 에 적은 기능(추가·목록·완료·삭제 + 기간·태그·오늘 할 일·검색)을 모두 구현했습니다. 리뷰어가 로컬 SQLite 버전을 직접 실행해 확인한 8가지도 모두 정상이었습니다. 특히 보안을 꼼꼼히 챙긴 점이 돋보입니다. 비밀값은 `.env` 로만 관리하고, Supabase 버전은 "자기 할 일만 보이게" 하는 규칙(RLS)을 DB 에 걸었으며, 위험한 키를 실수로 넣으면 서버가 아예 켜지지 않게 막았습니다. README 도 설치부터 문제 해결까지 친절하게 정리되어 있습니다.
+직접 앱을 실행해 보니 할 일 추가부터 검색, 오늘 할 일, 재시작 후 데이터 유지까지 모두 잘 동작했습니다. 잘못된 날짜를 넣으면 막아 주는 것까지 챙긴 점이 좋았고, 다른 사람의 할 일은 DB 단계에서 아예 볼 수 없게 만든 보안 설계도 인상적이었습니다.
 
-**아쉬운 점**
-에이전트가 만든 코드에서 어떤 오류가 났고 어떻게 고쳤는지 기록이 없습니다. SQLite → Supabase 로 발전시킨 흔적은 분명히 보이니, 그 과정에서 겪은 문제와 해결 방법을 남겨 주면 좋겠습니다.
+다만 결과물만 있고 과정이 보이지 않는 점이 아쉬웠습니다. SQLite 에서 Supabase 로 옮기면서 분명 막힌 부분이 있었을 텐데, 그 고민과 해결 과정을 기록으로 남겨 주시면 다른 사람에게도 좋은 참고가 될 것 같습니다.
 
 **리뷰하며 느낀 점**
 AI 로 참 많은 것을 할 수 있다는 것을 느꼈습니다. 그래서인지 오히려 내가 지금 제대로 학습하고 있는 것인지 모르겠다는 생각도 들었습니다.
