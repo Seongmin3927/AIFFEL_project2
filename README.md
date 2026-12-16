@@ -61,9 +61,10 @@
 
 ### Supabase Auth 설정 (대시보드 → Authentication)
 
-- **이메일 인증**: 기본으로 켜져 있어, 가입하면 확인 메일이 오고 링크를 눌러야 로그인됩니다.
-  무료 플랜의 기본 메일 발송은 시간당 몇 통으로 제한됩니다. 혼자 쓰는 앱이면 **Sign In / Providers → Email → Confirm email** 을 꺼도 됩니다(가입 즉시 로그인).
-- **URL Configuration → Site URL** 이 `http://localhost:3000` 인지 확인하세요. 인증 메일의 링크가 이 주소로 돌아옵니다.
+- **이메일 인증: 끔.** 이 프로젝트는 **Sign In / Providers → Email → Confirm email** 을 꺼 두었습니다. 가입하면 확인 메일 없이 바로 로그인됩니다(API는 201).
+  - 이유: 내 컴퓨터에서 혼자 쓰는 앱이고, 무료 플랜의 기본 메일 발송은 시간당 몇 통으로 제한되기 때문입니다.
+  - 알아 둘 점: 이메일 주소의 주인인지 확인하지 않으므로, 남의 이메일로도 가입할 수 있습니다. 여러 사람이 쓰게 되면 다시 켜세요. 켜면 가입 후 인증 메일의 링크를 눌러야 로그인되고, API는 202(인증 메일 안내)를 돌려줍니다.
+- 이메일 인증을 다시 켠다면 **URL Configuration → Site URL** 이 `http://localhost:3000` 인지 확인하세요. 인증 메일의 링크가 이 주소로 돌아옵니다.
 
 ## RLS 정책 (supabase/migrations/001_todos_rls.sql)
 
@@ -144,8 +145,8 @@ public/
 
 - **서버가 켜지지 않고 SUPABASE_… 를 넣으라고 나옴** → `.env` 에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` 확인
 - **secret 키가 들어 있다고 나옴** → publishable 키로 바꾸기
-- **가입했는데 로그인이 안 됨(이메일 인증)** → 메일의 링크를 누르거나, Confirm email 끄기
-- **인증 메일을 너무 자주 보냈다고 나옴** → 무료 플랜 발송 제한. 잠시 기다리거나 Confirm email 끄기
+- **가입했는데 "이메일 인증이 필요" 안내가 나옴** → Confirm email 이 다시 켜져 있습니다. 메일의 링크를 누르거나, 대시보드에서 끄기
+- **인증 메일을 너무 자주 보냈다고 나옴** → Confirm email 이 켜져 있을 때의 무료 플랜 발송 제한. 잠시 기다리거나 Confirm email 끄기
 - **Supabase 와 통신하지 못했습니다** → 프로젝트가 일시정지(Paused)인지 대시보드에서 확인 (무료 플랜은 약 1주 안 쓰면 일시정지)
 - **포트를 이미 쓰고 있습니다** → 예전에 켠 서버를 Ctrl+C 로 끄고 다시 실행
 
